@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeoWebs Pro | Build Your Online Empire</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --dark: #050a15;
+      --darker: #020710;
+      --surface: rgba(255,255,255,0.04);
+      --surface-hover: rgba(34,211,238,0.08);
+      --border: rgba(255,255,255,0.07);
+      --border-accent: rgba(34,211,238,0.25);
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--darker);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* =============================
+       LOADING SCREEN
+    ============================== */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #020710;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loader .spin {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.08);
+      border-top: 4px solid var(--cyan);
+      animation: spin 1s linear infinite;
+      box-shadow: 0 0 30px rgba(34,211,238,0.25);
+    }
+
+    .loader span {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* =============================
+       SCROLL PROGRESS BAR
+    ============================== */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      z-index: 9999;
+      box-shadow: 0 0 14px rgba(34,211,238,0.4);
+    }
+
+    /* ===========================
+       MOVING PREMIUM BACKGROUND
+    ============================ */
+    .bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .aurora {
+      position: absolute;
+      inset: -50%;
+      background: radial-gradient(circle at 20% 20%, rgba(34,211,238,0.25), transparent 50%),
+                  radial-gradient(circle at 80% 40%, rgba(59,130,246,0.22), transparent 55%),
+                  radial-gradient(circle at 50% 80%, rgba(34,211,238,0.18), transparent 60%);
+      filter: blur(80px);
+      opacity: 0.7;
+      animation: auroraMove 14s ease-in-out infinite alternate;
+      transform: scale(1.2);
+    }
+
+    @keyframes auroraMove {
+      0% { transform: translate(-30px, -20px) scale(1.2); }
+      50% { transform: translate(60px, 40px) scale(1.35); }
+      100% { transform: translate(-40px, 70px) scale(1.25); }
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34,211,238,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.04) 1px, transparent 1px);
+      background-size: 70px 70px;
+      opacity: 0.4;
+      animation: gridMove 12s linear infinite;
+    }
+
+    @keyframes gridMove {
+      from { background-position: 0 0; }
+      to { background-position: 140px 140px; }
+    }
+
+    .blob {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.35;
+      animation: floatBlob 12s ease-in-out infinite;
+    }
+
+    .blob.one {
+      top: -120px;
+      left: -120px;
+      background: rgba(34,211,238,0.6);
+    }
+
+    .blob.two {
+      bottom: -140px;
+      right: -120px;
+      background: rgba(59,130,246,0.6);
+      animation-delay: 2s;
+    }
+
+    .blob.three {
+      top: 40%;
+      left: 55%;
+      width: 340px;
+      height: 340px;
+      background: rgba(34,211,238,0.35);
+      animation-delay: 4s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, -60px) scale(1.15); }
+      100% { transform: translate(-30px, 50px) scale(1.05); }
+    }
+
+    canvas#particles {
+      position: absolute;
+      inset: 0;
+      opacity: 0.35;
+    }
+
+    .noise {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+      opacity: 0.6;
+      mix-blend-mode: overlay;
+    }
+
+    /* Cursor Glow */
+    .cursor-glow {
+      position: fixed;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,211,238,0.12), transparent 65%);
+      pointer-events: none;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      filter: blur(10px);
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .cursor-glow { display: block; }
+    }
+
+    main, header, section, footer, .chat-btn, .chat-box, .section {
+      position: relative;
+      z-index: 5;
+    }
+
+    /* =============================
+       HEADER
+    ============================== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 32px;
+      position: sticky;
+      top: 0;
+      background: rgba(2,7,16,0.65);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      transition: 0.3s;
+    }
+
+    header.scrolled {
+      background: rgba(2,7,16,0.9);
+      box-shadow: 0 10px 50px rgba(0,0,0,0.6);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo span {
+      color: white;
+      -webkit-text-fill-color: white;
+      font-weight: 400;
+    }
+
+    nav { display: flex; gap: 6px; align-items: center; }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      letter-spacing: 0.2px;
+    }
+
+    nav a:hover { color: white; background: var(--surface); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--cyan), var(--blue)) !important;
+      color: #000 !important;
+      font-weight: 800 !important;
+      padding: 8px 18px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 0 20px rgba(34,211,238,0.25);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      width: 24px; height: 2px;
+      background: var(--cyan);
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    /* =============================
+       HERO
+    ============================== */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 90px 24px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(34,211,238,0.12), transparent 60%);
+      filter: blur(50px);
+      top: -250px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: heroGlow 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes heroGlow {
+      from { transform: translateX(-50%) scale(1); opacity: 0.6; }
+      to { transform: translateX(-50%) scale(1.15); opacity: 1; }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-accent);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 12px;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 8vw, 76px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.7s 0.1s ease both;
+      text-shadow: 0 0 35px rgba(34,211,238,0.12);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(34,211,238,0.2));
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+      font-weight: 300;
+      animation: fadeUp 0.7s 0.2s ease both;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.7s 0.3s ease both;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: rgba(255,255,255,0.25);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      border-radius: 50%;
+      opacity: 0;
+      transition: 0.6s;
+    }
+
+    .btn:active::after {
+      transform: translate(-50%, -50%) scale(2.8);
+      opacity: 0.15;
+      transition: 0s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #000;
+      box-shadow: 0 0 35px rgba(34,211,238,0.22);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 55px rgba(34,211,238,0.35);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: white;
+      backdrop-filter: blur(16px);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-accent);
+      background: rgba(34,211,238,0.06);
+      transform: translateY(-3px);
+    }
+
+    /* Stats */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 60px auto;
+      max-width: 760px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      animation: fadeUp 0.7s 0.4s ease both;
+      backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 140px;
+      padding: 26px 20px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: -1px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 90px 24px;
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+      line-height: 1.1;
+      text-shadow: 0 0 25px rgba(34,211,238,0.1);
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 52px;
+    }
+
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px 26px;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      transform-style: preserve-3d;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(34,211,238,0.12), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card:hover {
+      border-color: var(--border-accent);
+      box-shadow: 0 25px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(34,211,238,0.12);
+    }
+
+    .card-icon {
+      font-size: 34px;
+      margin-bottom: 16px;
+      display: block;
+      transform: translateZ(15px);
+    }
+
+    .card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+      transform: translateZ(20px);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      transform: translateZ(12px);
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 800;
+      transform: translateZ(14px);
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .step {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px 22px;
+      backdrop-filter: blur(16px);
+      transition: 0.3s;
+    }
+
+    .step:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 55px rgba(0,0,0,0.45);
+    }
+
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 50px;
+      font-weight: 900;
+      color: rgba(34,211,238,0.13);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .step h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .step p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    /* Order Form */
+    .form-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .form-info h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 20px;
+    }
+
+    .form-info ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+    .form-info ul li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-info ul li::before {
+      content: '✓';
+      width: 22px; height: 22px;
+      background: rgba(34,211,238,0.1);
+      border: 1px solid var(--border-accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .form-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 34px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.55);
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .form-box input,
+    .form-box textarea,
+    .form-box select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-box input:focus,
+    .form-box textarea:focus,
+    .form-box select:focus {
+      border-color: var(--cyan);
+      background: rgba(34,211,238,0.04);
+      box-shadow: 0 0 0 4px rgba(34,211,238,0.07);
+    }
+
+    .form-box textarea { resize: vertical; min-height: 110px; }
+    .form-box select option { background: #0f172a; }
+
+    /* Contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .contact-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: all 0.3s;
+      backdrop-filter: blur(16px);
+    }
+
+    .contact-card:hover {
+      border-color: var(--border-accent);
+      background: rgba(34,211,238,0.06);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+
+    .contact-icon {
+      font-size: 22px;
+      width: 44px; height: 44px;
+      background: rgba(34,211,238,0.08);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .contact-card p { font-size: 13px; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 24px;
+      text-align: center;
+      background: rgba(2,7,16,0.4);
+      backdrop-filter: blur(16px);
+    }
+
+    .footer-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    footer p { color: var(--muted); font-size: 13px; }
+
+    /* Chat */
+    .chat-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #000;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 200;
+      box-shadow: 0 4px 24px rgba(34,211,238,0.3);
+      transition: transform 0.3s;
+    }
+
+    .chat-btn:hover { transform: scale(1.1); }
+
+    .chat-pulse {
+      position: absolute;
+      top: 0; right: 0;
+      width: 12px; height: 12px;
+      background: #22c55e;
+      border-radius: 50%;
+      border: 2px solid var(--darker);
+    }
+
+    .chat-box {
+      position: fixed;
+      bottom: 92px;
+      right: 24px;
+      width: 320px;
+      background: rgba(8,15,30,0.85);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 200;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+      transform-origin: bottom right;
+      animation: chatOpen 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      backdrop-filter: blur(18px);
+    }
+
+    .chat-box.active { display: flex; }
+
+    .chat-header {
+      background: linear-gradient(135deg, rgba(34,211,238,0.15), rgba(59,130,246,0.15));
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-avatar {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .chat-header-text strong {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      display: block;
+      font-weight: 900;
+    }
+
+    .chat-header-text span {
+      font-size: 11px;
+      color: #22c55e;
+    }
+
+    .chat-messages {
+      height: 240px;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .msg-bot {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-user {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #000;
+      align-self: flex-end;
+      font-weight: 700;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-footer input {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-send {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border: none;
+      border-radius: 10px;
+      width: 40px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    .chat-send:hover { transform: scale(1.05); }
+
+    /* Typing Indicator */
+    .typing { display: flex; gap: 4px; padding: 4px 0; }
+    .typing span {
+      width: 6px; height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(10px);
+      transition: opacity 0.7s ease, transform 0.7s ease, filter 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0px);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @keyframes blink {
+      0%, 80%, 100% { transform: scale(1); opacity: 0.4; }
+      40% { transform: scale(1.3); opacity: 1; }
+    }
+
+    @keyframes chatOpen {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* MOBILE */
+    @media (max-width: 700px) {
+      header { padding: 14px 20px; }
+
+      nav {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0; right: 0;
+        background: rgba(2,7,16,0.95);
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+        gap: 4px;
+        backdrop-filter: blur(16px);
+      }
+
+      nav.open { display: flex; }
+      nav a { padding: 10px 14px; }
+      .hamburger { display: flex; }
+
+      .hero { min-height: auto; padding: 70px 20px 40px; }
+      .stats-bar { flex-direction: row; }
+      .stat { min-width: 120px; }
+      .form-wrap { grid-template-columns: 1fr; }
+      .form-info { display: none; }
+      .section { padding: 70px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADER -->
+  <div class="loader" id="loader">
+    <div class="spin"></div>
+    <span>Loading LeoWebs Pro...</span>
+  </div>
+
+  <!-- SCROLL PROGRESS -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- CURSOR GLOW -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- MOVING BACKGROUND -->
+  <div class="bg-wrap">
+    <div class="aurora"></div>
+    <div class="grid"></div>
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+    <div class="blob three"></div>
+    <canvas id="particles"></canvas>
+    <div class="noise"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="topHeader">
+    <div class="logo">Leo<span>Webs</span> Pro</div>
+    <nav id="mainNav">
+      <a href="#services">Services</a>
+      <a href="#how">Process</a>
+      <a href="#order">Order</a>
+      <a href="#contact">Contact</a>
+      <a href="#order" class="nav-cta">Get Started →</a>
+    </nav>
+    <div class="hamburger" onclick="toggleNav()" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">🇬🇭 Based in Ghana · Serving Clients Worldwide</div>
+    <h1>Build Your<br><span class="accent">Online Empire</span><br>Today</h1>
+    <p>High-converting websites and business systems that bring you real clients, real growth, real results.</p>
+
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="scrollToOrder()">🚀 Order Now</button>
+      <button class="btn btn-ghost" onclick="openWhatsApp()">💬 Chat on WhatsApp</button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Sites Built</div></div>
+      <div class="stat"><div class="stat-num">48h</div><div class="stat-label">Avg Delivery</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Satisfaction</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <div class="section reveal" id="services">
+    <div class="section-label">What We Do</div>
+    <h2 class="section-title">Premium Services<br>Built for Growth</h2>
+    <p class="section-sub">Everything your business needs to dominate online — designed fast, built right.</p>
+
+    <div class="cards">
+      <div class="card" onclick="botReply('website')">
+        <span class="card-icon">🌐</span>
+        <h3>Website Design</h3>
+        <p>Modern, clean, blazing-fast websites that convert visitors into paying customers.</p>
+        <span class="card-tag">From GH₵ 500 →</span>
+      </div>
+
+      <div class="card" onclick="botReply('ecommerce')">
+        <span class="card-icon">🛒</span>
+        <h3>E-Commerce Stores</h3>
+        <p>Full online shops with product listings, cart, and MoMo/card payment integration.</p>
+        <span class="card-tag">From GH₵ 800 →</span>
+      </div>
+
+      <div class="card" onclick="botReply('system')">
+        <span class="card-icon">⚙️</span>
+        <h3>Business Systems</h3>
+        <p>Booking forms, dashboards, invoicing, WhatsApp automation — all connected.</p>
+        <span class="card-tag">From GH₵ 700 →</span>
+      </div>
+
+      <div class="card" onclick="botReply('growth')">
+        <span class="card-icon">📈</span>
+        <h3>Brand Growth</h3>
+        <p>Logo, brand identity, social media pages, and SEO setup to make you stand out.</p>
+        <span class="card-tag">From GH₵ 300 →</span>
+      </div>
+
+      <div class="card" onclick="botReply('maintenance')">
+        <span class="card-icon">🔧</span>
+        <h3>Website Maintenance</h3>
+        <p>Monthly updates, fixes, hosting management, and performance monitoring.</p>
+        <span class="card-tag">Monthly Plans →</span>
+      </div>
+
+      <div class="card" onclick="botReply('landing')">
+        <span class="card-icon">🎯</span>
+        <h3>Landing Pages</h3>
+        <p>Single high-converting pages perfect for products, events, or ad campaigns.</p>
+        <span class="card-tag">From GH₵ 250 →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section reveal" id="how">
+    <div class="section-label">The Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Simple. Fast. Professional. From order to delivery in as little as 48 hours.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h4>You Place Order</h4>
+        <p>Fill the form below or chat us on WhatsApp. Tell us what you need.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-num">02</div>
+        <h4>We Confirm & Plan</h4>
+        <p>We review your details, discuss your goals, and send a clear plan and price.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-num">03</div>
+        <h4>We Build It</h4>
+        <p>Our team builds your site fast — usually 24 to 48 hours for most projects.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-num">04</div>
+        <h4>You Launch 🚀</h4>
+        <p>We deliver, you review, we refine. Then you go live and start getting clients.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER -->
+  <div class="section reveal" id="order">
+    <div class="section-label">Place Your Order</div>
+    <h2 class="section-title">Ready to Start?</h2>
+
+    <div class="form-wrap">
+      <div class="form-info">
+        <h3>Why Choose LeoWebs Pro?</h3>
+        <ul>
+          <li>Fast delivery — most sites done in 48 hours</li>
+          <li>Mobile-first, fast-loading designs</li>
+          <li>WhatsApp & MoMo payment support</li>
+          <li>Free revisions until you're happy</li>
+          <li>Ongoing support after launch</li>
+          <li>Local team, international quality</li>
+          <li>Custom built — no templates</li>
+        </ul>
+      </div>
+
+      <div class="form-box">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input id="name" placeholder="e.g. Kwame Mensah" />
+        </div>
+
+        <div class="form-group">
+          <label>Service Needed</label>
+          <select id="type">
+            <option value="">Select a service...</option>
+            <option>Website Design</option>
+            <option>E-Commerce Store</option>
+            <option>Business System</option>
+            <option>Brand Growth</option>
+            <option>Landing Page</option>
+            <option>Website Maintenance</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Your WhatsApp Number</label>
+          <input id="phone" placeholder="+233 XX XXX XXXX" />
+        </div>
+
+        <div class="form-group">
+          <label>Tell Us About Your Project</label>
+          <textarea id="msg" placeholder="What's your business? What features do you need? Any references?"></textarea>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="sendOrder()">
+          📲 Send Order to WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="section reveal" id="contact">
+    <div class="section-label">Get In Touch</div>
+    <h2 class="section-title">Contact Us</h2>
+    <p class="section-sub">Have questions? Reach out anytime — we reply fast.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card" onclick="openWhatsApp()" style="cursor:pointer">
+        <div class="contact-icon">📱</div>
+        <div>
+          <h4>WhatsApp</h4>
+          <p>+233 53 860 8583<br>Tap to chat now →</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">⏰</div>
+        <div>
+          <h4>Response Time</h4>
+          <p>We reply within<br>1–2 hours typically</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">💳</div>
+        <div>
+          <h4>Payment</h4>
+          <p>MTN MoMo<br>0538608583</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">📍</div>
+        <div>
+          <h4>Location</h4>
+          <p>Accra, Ghana<br>Remote nationwide</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="openWhatsApp()">💬 Chat on WhatsApp Now</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">LeoWebs Pro</div>
+    <p>© 2026 LeoWebs Pro · Built in Ghana 🇬🇭 · All rights reserved.</p>
+  </footer>
+
+  <!-- CHAT BUTTON -->
+  <div class="chat-btn" onclick="toggleChat()">
+    💬
+    <div class="chat-pulse"></div>
+  </div>
+
+  <!-- CHAT BOX -->
+  <div class="chat-box" id="chatBox">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-header-text">
+        <strong>LeoBot</strong>
+        <span>● Online now</span>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot">Hi there! 👋 I'm LeoBot. Ask me about our services, pricing, or how to place an order!</div>
+    </div>
+
+    <div class="chat-footer">
+      <input id="userInput" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="chat-send" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    /* LOADER (FIXED 4–6 seconds) */
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const loader = document.getElementById("loader");
+        loader.style.opacity = "0";
+        loader.style.transition = "0.6s";
+
+        setTimeout(() => {
+          loader.style.display = "none";
+
+          // Start particles AFTER loader disappears (fast load)
+          resizeCanvas();
+          drawParticles();
+
+        }, 700);
+
+      }, 5000); // 5 seconds (between 4–6)
+    });
+
+    /* SCROLL PROGRESS */
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.body.scrollHeight - window.innerHeight;
+      const percent = (scrollTop / docHeight) * 100;
+      document.getElementById("scrollProgress").style.width = percent + "%";
+    });
+
+    /* HEADER SHADOW */
+    window.addEventListener("scroll", () => {
+      const header = document.getElementById("topHeader");
+      if (window.scrollY > 20) header.classList.add("scrolled");
+      else header.classList.remove("scrolled");
+    });
+
+    /* CURSOR GLOW */
+    const glow = document.getElementById("cursorGlow");
+    document.addEventListener("mousemove", (e) => {
+      glow.style.left = e.clientX + "px";
+      glow.style.top = e.clientY + "px";
+    });
+
+    // NAV
+    function toggleNav() {
+      document.getElementById('mainNav').classList.toggle('open');
+    }
+
+    // SCROLL REVEAL
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // SCROLL TO
+    function scrollToOrder() {
+      document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // WHATSAPP
+    function openWhatsApp() {
+      window.open("https://wa.me/233538608583?text=Hi%20LeoWebs%20Pro!%20I%27d%20like%20to%20discuss%20a%20project.", "_blank");
+    }
+
+    // ORDER FORM
+    function sendOrder() {
+      let name = document.getElementById('name').value.trim();
+      let type = document.getElementById('type').value;
+      let phone = document.getElementById('phone').value.trim();
+      let msg = document.getElementById('msg').value.trim();
+
+      if (!name || !type || !msg) {
+        alert('Please fill in your name, service, and project details.');
+        return;
+      }
+
+      let text = `🌐 *New Website Order — LeoWebs Pro*\n\n👤 Name: ${name}\n📱 WhatsApp: ${phone || 'Not provided'}\n🛠 Service: ${type}\n\n📋 Project Details:\n${msg}`;
+      window.open("https://wa.me/233538608583?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    // CHAT
+    let chatOpen = false;
+
+    function toggleChat() {
+      chatOpen = !chatOpen;
+      const box = document.getElementById('chatBox');
+      if (chatOpen) box.classList.add('active');
+      else box.classList.remove('active');
+    }
+
+    function addMessage(text, type = 'bot') {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `msg msg-${type}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showTyping() {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'msg msg-bot typing-indicator';
+      div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      addMessage(msg, 'user');
+      input.value = '';
+      const t = showTyping();
+      setTimeout(() => {
+        t.remove();
+        botAutoReply(msg);
+      }, 850);
+    }
+
+    function botAutoReply(msg) {
+      const m = msg.toLowerCase();
+
+      if (m.includes('price') || m.includes('cost') || m.includes('how much') || m.includes('cedis')) {
+        addMessage("Bot: Our prices start from GH₵ 250 for landing pages, GH₵ 500 for full websites. Chat us on WhatsApp for a custom quote! 💰");
+      } else if (m.includes('ecommerce') || m.includes('shop') || m.includes('store')) {
+        addMessage("Bot: We build full e-commerce stores with product listings, cart, and MoMo payment. Starting from GH₵ 800 🛒");
+      } else if (m.includes('website')) {
+        addMessage("Bot: We build fast, modern websites that convert visitors into customers 🚀 What kind of business do you have?");
+      } else if (m.includes('payment') || m.includes('momo') || m.includes('pay')) {
+        addMessage("Bot: You can pay via MTN MoMo to 0538608583 💳 We usually take 50% upfront, 50% on delivery.");
+      } else if (m.includes('time') || m.includes('long') || m.includes('deliver') || m.includes('fast')) {
+        addMessage("Bot: Most projects are delivered in 24–48 hours! Complex systems may take up to a week ⚡");
+      } else if (m.includes('hello') || m.includes('hi') || m.includes('hey')) {
+        addMessage("Bot: Hey! 👋 Welcome to LeoWebs Pro. What kind of website are you looking to build?");
+      } else if (m.includes('logo') || m.includes('brand')) {
+        addMessage("Bot: Yes! We do logos, brand identity packs, and social media setup. Starting from GH₵ 300 🎨");
+      } else if (m.includes('whatsapp') || m.includes('contact') || m.includes('number')) {
+        addMessage("Bot: You can reach us on WhatsApp: +233 53 860 8583. We reply fast! 📱");
+      } else {
+        addMessage("Bot: Good question! For detailed answers, chat us directly on WhatsApp: +233 53 860 8583 📲");
+      }
+    }
+
+    function botReply(type) {
+      if (!chatOpen) toggleChat();
+
+      const replies = {
+        website: "Bot: Great choice! Our websites are fast, mobile-first, and built to convert. What kind of business? 🌐",
+        ecommerce: "Bot: E-commerce stores with MoMo payment start from GH₵ 800. Want to place an order? 🛒",
+        system: "Bot: Business systems include booking, invoicing, and automation. Let's chat about your needs ⚙️",
+        growth: "Bot: Brand packages include logo + social pages + SEO from GH₵ 300. Interested? 📈",
+        maintenance: "Bot: Monthly maintenance plans keep your site fast and updated 🔧 Ask us for pricing!",
+        landing: "Bot: Landing pages start from GH₵ 250 and are delivered in 24h ⚡ Ready to order?"
+      };
+
+      setTimeout(() => addMessage(replies[type] || "Bot: Tell me more about what you need!"), 300);
+    }
+
+    /* ===========================
+       PARTICLES SYSTEM (STARTS AFTER LOADER)
+    ============================ */
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+
+    let particles = [];
+    let w, h;
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      particles = [];
+
+      for (let i = 0; i < 70; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.6,
+          dx: (Math.random() - 0.5) * 0.35,
+          dy: (Math.random() - 0.5) * 0.35,
+          glow: Math.random() * 0.55 + 0.2
+        });
+      }
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, w, h);
+
+      particles.forEach(p => {
+        p.x += p.dx;
+        p.y += p.dy;
+
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(34, 211, 238, ${p.glow})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+    });
+
+    /* ===========================
+       3D CARD TILT EFFECT
+    ============================ */
+    document.querySelectorAll(".card").forEach(card => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotateY = ((x / rect.width) - 0.5) * 18;
+        const rotateX = ((y / rect.height) - 0.5) * -18;
+
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    });
+  </script>
+
+</body>
+</html>
